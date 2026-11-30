@@ -133,6 +133,12 @@ body.onlock #lock .fld::placeholder{color:var(--mut)}
 .rpr{position:relative;display:flex;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow:hidden}
 .rpr i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);border-radius:0 4px 0 0}.rpr span,.rpr b{position:relative}
 .ims .fl span{flex:1;overflow-wrap:anywhere;font-size:.9rem}
+/* ---- v7 ---- */
+.col{display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.hn{flex:1;min-width:0;overflow-wrap:anywhere}.hn span{display:block;color:var(--mut);font-size:.85rem}
+.hd{display:flex;gap:5px;margin-top:6px}.hd i{width:14px;height:14px;border-radius:50%;background:var(--line)}.hd i.on{background:var(--acc)}
+.sh{margin:14px 0 6px;font-family:Georgia,serif}
 </style>
 </head>
 <body>
@@ -175,6 +181,7 @@ body.onlock #lock .fld::placeholder{color:var(--mut)}
 <div id="ed" class="ov" hidden>
   <div>
     <label class="lb" id="eTpw">Shablon<select id="eTp" class="fld"><option value="">Bo‘sh yozuv</option><option value="pw">Parol</option><option value="shop">Xarid ro‘yxati</option><option value="diary">Kundalik</option><option value="meet">Uchrashuv</option><option value="todo">Vazifalar</option></select></label>
+    <button class="btn alt sm" id="eHist" hidden>Oldingi versiyalar</button>
     <input id="eT" class="fld" placeholder="Sarlavha" maxlength="200">
     <div class="row" id="fmb"><button class="btn alt sm" data-f="b"><b>B</b> Qalin</button><button class="btn alt sm" data-f="h">Sarlavha</button><button class="btn alt sm" data-f="l">• Ro‘yxat</button><button class="btn alt sm" data-f="v" id="fmV">Ko‘rish</button></div>
     <textarea id="eB" class="fld" placeholder="Matn (ixtiyoriy)"></textarea>
@@ -217,6 +224,8 @@ body.onlock #lock .fld::placeholder{color:var(--mut)}
     <button class="btn alt" id="uTh">Mavzu</button>
     <button class="btn alt" id="uAc">Rang</button>
     <button class="btn alt" id="uFs">Shrift</button>
+    <button class="btn alt" id="sHb">Odatlar kuzatuvi</button>
+    <button class="btn alt" id="sSa">Statistika</button>
     <button class="btn alt" id="sRp">Xarajat va kirim hisoboti</button>
     <button class="btn alt" id="sDecoy">Qopqon PIN o‘rnatish (soxta daftar)</button>
     <button class="btn alt" id="xTxt">Yozuvlarni matn fayl (.txt) qilib chiqarish</button>
@@ -228,6 +237,9 @@ body.onlock #lock .fld::placeholder{color:var(--mut)}
   </div>
 </div>
 
+<div id="hv" class="ov" hidden><div><h2>Oldingi versiyalar</h2><div id="hvb" class="col"></div><button class="btn" id="hvX">Orqaga</button></div></div>
+<div id="hb" class="ov" hidden><div><h2>Odatlar</h2><div class="row"><input id="hbIn" class="fld" placeholder="Yangi odat (masalan: suv ichish)" maxlength="80"><button class="btn sm" id="hbAdd">Qo‘shish</button></div><div id="hbb" class="col"></div><button class="btn" id="hbX">Orqaga</button></div></div>
+<div id="sa" class="ov" hidden><div><h2>Statistika</h2><div id="sab"></div><div class="cnt" id="sat"></div><button class="btn" id="saX">Orqaga</button></div></div>
 <div id="rp" class="ov" hidden><div><h2>Hisobot</h2><div class="row"><button class="btn alt sm" id="rpP">‹ Oldingi oy</button><button class="btn alt sm" id="rpN">Keyingi oy ›</button></div><div id="rpb"></div><button class="btn" id="rpX">Orqaga</button></div></div>
 
 <div id="iv" hidden><img id="ivImg" alt="Rasm"><div id="ivb"><button class="btn" id="ivSave">Telefonga saqlash / yuborish</button><button class="btn alt" id="ivClose">Yopish</button></div></div>
@@ -273,7 +285,7 @@ async function unseal(v,pin){
 /* ---- Qulf ekrani ---- */
 function showLock(){
   K='md_vault_v1';key=null;items=[];cur=null;clearTimeout(idleT);if(typeof rec!=='undefined'&&rec){try{rec.stop()}catch(e){}}lkOpen=false;ecl=[];eim=[];imk=null;ikRaw='';imc={};newIm={};$('#ims').innerHTML='';$('#cl').innerHTML='';$('#ivImg').removeAttribute('src');$('#iv').hidden=true;
-  ['#app','#ed','#st','#rp'].forEach(function(s){$(s).hidden=true});
+  ['#app','#ed','#st','#rp','#hv','#hb','#sa'].forEach(function(s){$(s).hidden=true});
   $('#lock').hidden=false;document.body.classList.add('onlock');
   var has=!!ls('g',K);
   $('#pin2').hidden=has;
@@ -344,7 +356,7 @@ function render(){
 function openEd(id){
   cur=id?items.filter(function(i){return i.id===id})[0]:null;
   $('#eT').value=cur?cur.title:'';$('#eB').value=cur?cur.body:'';$('#eG').value=cur?cur.tag:'';
-  $('#eSt').value=cur&&cur.st||'';$('#eLg').value=cur&&cur.lg||'';$('#ePw').value=cur&&cur.pw||'';$('#ePw').type='password';$('#sPw').textContent='Ko‘rsatish';$('#pwd').open=!!(cur&&(cur.st||cur.lg||cur.pw));$('#eLk').checked=cur?!!cur.lk:!!flt.lock;$('#eTp').value='';$('#eTpw').hidden=!!cur;$('#eAm').value=cur&&cur.am!=null?cur.am:'';$('#eAt').value=cur&&cur.at||'x';$('#eV').hidden=true;$('#eB').hidden=false;$('#fmV').textContent='Ko‘rish';
+  $('#eSt').value=cur&&cur.st||'';$('#eLg').value=cur&&cur.lg||'';$('#ePw').value=cur&&cur.pw||'';$('#ePw').type='password';$('#sPw').textContent='Ko‘rsatish';$('#pwd').open=!!(cur&&(cur.st||cur.lg||cur.pw));$('#eLk').checked=cur?!!cur.lk:!!flt.lock;$('#eTp').value='';$('#eTpw').hidden=!!cur;$('#eAm').value=cur&&cur.am!=null?cur.am:'';$('#eAt').value=cur&&cur.at||'x';$('#eV').hidden=true;$('#eB').hidden=false;$('#fmV').textContent='Ko‘rish';$('#eHist').hidden=!(cur&&cur.h&&cur.h.length);
   ecl=cur&&cur.cl?cur.cl.map(function(c){return{t:c.t,d:c.d}}):[];eim=cur&&cur.im?cur.im.slice():[];newIm={};$('#eD').value=cur&&cur.due||'';$('#eTm').value=cur&&cur.tm||'';$('#eRp').value=cur&&cur.rp||'';enid=0;$('#cIn').value='';drawCl();loadIm();
   $('#eDel').hidden=!cur;$('#eDel').textContent=cur&&cur.del?'Butunlay o‘chirish':'Savatga tashlash';$('#eRes').hidden=!(cur&&cur.del);$('#ed').hidden=false;$('#eT').focus();
 }
@@ -357,6 +369,7 @@ async function saveEd(){
   catch(e){toast('Rasmni saqlab bo‘lmadi (xotira to‘lgan bo‘lishi mumkin)');return}
   var prev=cur&&cur.im?cur.im.slice():[];
   if(!cur){cur={id:uid(),star:false};items.push(cur)}
+  var os=(cur.title!==undefined&&(cur.title!==t||cur.body!==b))?{t:cur.title,b:cur.body,u:cur.upd}:null;if(os){cur.h=(cur.h||[]);cur.h.unshift(os);cur.h=cur.h.slice(0,5)}
   cur.title=t;cur.body=b;cur.tag=g;cur.due=d;cur.st=$('#eSt').value.trim();cur.lg=$('#eLg').value.trim();cur.pw=$('#ePw').value;cur.lk=$('#eLk').checked;var am=parseFloat($('#eAm').value);if(isNaN(am))delete cur.am;else cur.am=am;cur.at=$('#eAt').value;cur.tm=$('#eTm').value;cur.rp=$('#eRp').value;if(enid)cur.nid=enid;cur.cl=ecl;cur.im=eim;cur.upd=Date.now();
   if(!(await save()))return;
   prev.forEach(function(id){if(eim.indexOf(id)<0)idbDel(id)});
@@ -687,6 +700,27 @@ function shareApply(){
 window.daftarCheck=function(){setTimeout(function(){if(key)shareApply();else toast('Kirgandan keyin ulashilgan ma’lumot ochiladi')},400)};
 function fmtM(n){return Math.abs(n).toLocaleString('uz',{maximumFractionDigits:2})}
 function md(t){var h=esc(t).split('\n').map(function(l){if(/^# /.test(l))return'<h3>'+l.slice(2)+'</h3>';if(/^- /.test(l))return'<li>'+l.slice(2)+'</li>';return l?'<p>'+l+'</p>':''}).join('');return h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(<li>.*?<\/li>)+/g,function(x){return'<ul>'+x+'</ul>'})}
+function dstr(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function addD(n){var d=new Date();d.setDate(d.getDate()+n);return dstr(d)}
+function streak(h){var q={};(h.days||[]).forEach(function(x){q[x]=1});var n=0,k=q[addD(0)]?0:-1;while(q[addD(k)]){n++;k--}return n}
+function drawHb(){
+  var hs=items.filter(function(i){return i.sys==='hab'});
+  $('#hbb').innerHTML=hs.map(function(h){
+    var dots='';for(var k=-6;k<=0;k++){dots+='<i class="'+((h.days||[]).indexOf(addD(k))>=0?'on':'')+'"></i>'}
+    var t=(h.days||[]).indexOf(addD(0))>=0;
+    return'<div class="hrow"><div class="hn"><b>'+esc(h.title)+'</b><span>Ketma-ket: '+streak(h)+' kun</span><div class="hd">'+dots+'</div></div><button class="btn '+(t?'':'alt ')+'sm" data-ht="'+h.id+'">'+(t?'Bugun ✓':'Bugun')+'</button><button class="btn bad sm" data-hx="'+h.id+'" aria-label="O‘chirish">×</button></div>';
+  }).join('')||'<div class="empty">Hozircha odat yo‘q</div>';
+}
+function drawSa(){
+  var L=items.filter(function(i){return !i.sys&&!i.del&&(!i.lk||lkOpen)}),att=0,cl=0,cd=0,tg={},mo={};
+  L.forEach(function(i){att+=(i.im||[]).length;(i.cl||[]).forEach(function(c){cl++;if(c.d)cd++});var g=i.tag||'Papkasiz';tg[g]=(tg[g]||0)+1;var m=mk(new Date(i.upd));mo[m]=(mo[m]||0)+1});
+  function bars(o,ks){var mx=Math.max.apply(null,ks.map(function(k){return o[k]}).concat([1]));return ks.map(function(k){return'<div class="rpr"><span>'+esc(k)+'</span><b>'+o[k]+'</b><i style="width:'+Math.round(o[k]/mx*100)+'%"></i></div>'}).join('')}
+  var tk=Object.keys(tg).sort(function(a,b){return tg[b]-tg[a]}).slice(0,8),ms=[];
+  for(var k=5;k>=0;k--){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);var m=mk(d);ms.push(m);if(!mo[m])mo[m]=0}
+  $('#sab').innerHTML='<div class="rps"><div><span>Yozuvlar</span><b>'+L.length+'</b></div><div><span>Biriktirma</span><b>'+att+'</b></div><div><span>Ro‘yxat bajarildi</span><b>'+(cl?Math.round(cd/cl*100)+'%':'—')+'</b></div></div><h3 class="sh">Papkalar</h3>'+(tk.length?bars(tg,tk):'<div class="empty">Yozuv yo‘q</div>')+'<h3 class="sh">Oxirgi 6 oy (so‘nggi o‘zgartirish bo‘yicha)</h3>'+bars(mo,ms);
+  $('#sat').textContent='';
+  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){$('#sat').textContent='Ilova xotirasi: '+((e.usage||0)/1048576).toFixed(1)+' MB'});
+}
 var rpM=new Date();
 function mk(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
 function drawRp(){
@@ -769,6 +803,17 @@ async function outImgs(ids){
 $('#iAdd').onclick=function(){$('#iIn').click()};
 $('#iAll').onclick=function(){outImgs(eim)};
 $('#aRec').onclick=recToggle;
+$('#eHist').onclick=function(){var h=cur&&cur.h||[];$('#hvb').innerHTML=h.map(function(v,i){return'<div class="hrow"><div class="hn"><b>'+esc(v.t||'Nomsiz')+'</b><span>'+fmt(v.u)+'</span><span>'+esc((v.b||'').replace(/\s+/g,' ').slice(0,120))+'</span></div><button class="btn alt sm" data-hr="'+i+'">Tiklash</button></div>'}).join('');$('#hv').hidden=false};
+$('#hvb').onclick=function(e){var i=e.target.getAttribute('data-hr');if(i===null||!cur)return;var v=cur.h[+i];$('#eT').value=v.t||'';$('#eB').value=v.b||'';$('#hv').hidden=true;toast('Tiklandi. Saqlash ni bosing')};
+$('#hvX').onclick=function(){$('#hv').hidden=true};
+$('#sHb').onclick=function(){drawHb();$('#hb').hidden=false};
+$('#hbX').onclick=function(){$('#hb').hidden=true};
+$('#hbAdd').onclick=async function(){var t=$('#hbIn').value.trim();if(!t)return;items.push({id:uid(),sys:'hab',title:t.slice(0,80),days:[],upd:Date.now()});$('#hbIn').value='';await save();drawHb()};
+$('#hbb').onclick=async function(e){var t=e.target.getAttribute('data-ht'),x=e.target.getAttribute('data-hx');
+  if(t!==null){var h=items.filter(function(i){return i.id===t})[0];if(!h)return;var d=addD(0),p=(h.days||[]).indexOf(d);if(p>=0)h.days.splice(p,1);else h.days=(h.days||[]).concat(d);h.upd=Date.now();await save();drawHb()}
+  else if(x!==null){if(!confirm('Odat o‘chirilsinmi?'))return;items=items.filter(function(i){return i.id!==x});await save();drawHb()}};
+$('#sSa').onclick=function(){drawSa();$('#sa').hidden=false};
+$('#saX').onclick=function(){$('#sa').hidden=true};
 $('#sRp').onclick=function(){rpM=new Date();rpM.setDate(1);drawRp();$('#rp').hidden=false};
 $('#rpP').onclick=function(){rpM.setMonth(rpM.getMonth()-1);drawRp()};
 $('#rpN').onclick=function(){rpM.setMonth(rpM.getMonth()+1);drawRp()};
